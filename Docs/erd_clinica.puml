@@ -1,0 +1,108 @@
+@startuml clinica
+title ERD - Sistema de Gestión de Consultas Médicas Online
+
+entity "Usuarios" as USR {
+  *id_usuario : INT <<PK>>
+  --
+  doc_id : VARCHAR(20) <<UNQ>>
+  nombres : VARCHAR(80)
+  apellidos : VARCHAR(80)
+  email : VARCHAR(120) <<UNQ>>
+  telefono : VARCHAR(30)
+  password_hash : VARCHAR(255)
+  rol : ENUM(PACIENTE,MEDICO,ADMIN)
+  estado : ENUM(activo,inactivo)
+  created_at : TIMESTAMP
+}
+
+entity "Pacientes" as PAC {
+  *id_paciente : INT <<PK,FK->USR.id_usuario>>
+  --
+  fecha_nacimiento : DATE
+  direccion : VARCHAR(160)
+  prevision : VARCHAR(60)
+}
+
+entity "Medicos" as MED {
+  *id_medico : INT <<PK,FK->USR.id_usuario>>
+  --
+  id_especialidad : INT <<FK->ESP.id_especialidad>>
+  num_colegiado : VARCHAR(40) <<UNQ>>
+}
+
+entity "Especialidades" as ESP {
+  *id_especialidad : INT <<PK>>
+  --
+  nombre : VARCHAR(80) <<UNQ>>
+  descripcion : VARCHAR(255)
+}
+
+entity "Agendas" as AGE {
+  *id_agenda : INT <<PK>>
+  --
+  id_medico : INT <<FK->MED.id_medico>>
+  fecha : DATE
+  hora_inicio : TIME
+  hora_fin : TIME
+  duracion_cita : INT
+  estado : ENUM(disponible,ocupado,no_disponible)
+  observaciones : VARCHAR(255)
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+  <<UNIQUE(id_medico,fecha,hora_inicio)>>
+}
+
+entity "Citas" as CIT {
+  *id_cita : INT <<PK>>
+  --
+  id_paciente : INT <<FK->PAC.id_paciente>>
+  id_medico : INT <<FK->MED.id_medico>>
+  fecha : DATE
+  hora : TIME
+  estado : ENUM(pendiente,confirmada,atendida,cancelada)
+  canal : ENUM(web,admin)
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+  <<UNIQUE(id_medico,fecha,hora)>>
+}
+
+entity "Notificaciones" as NOT {
+  *id_notificacion : INT <<PK>>
+  --
+  id_cita : INT <<FK->CIT.id_cita>>
+  tipo : ENUM(confirmacion,recordatorio,cambio,cancelacion)
+  canal : ENUM(email,sms)
+  estado_envio : ENUM(exito,fallo)
+  intentos : TINYINT
+  enviado_at : TIMESTAMP
+  created_at : TIMESTAMP
+}
+
+' Cardinalidades + etiquetas de FK
+USR ||--|| PAC : "FK PAC.id_paciente → USR.id_usuario (1:1)"
+USR ||--|| MED : "FK MED.id_medico → USR.id_usuario (1:1)"
+ESP ||--o{ MED : "FK MED.id_especialidad → ESP.id_especialidad (1:N)"
+MED ||--o{ CIT : "FK CIT.id_medico → MED.id_medico (1:N)"
+MED ||--o{ AGE : "FK AGE.id_medico → MED.id_medico (1:N)"
+PAC ||--o{ CIT : "FK CIT.id_paciente → PAC.id_paciente (1:N)"
+CIT ||--o{ NOT : "FK NOT.id_cita → CIT.id_cita (1:N)"
+
+' Notas de índices recomendados
+note right of CIT
+Índices sugeridos:
+  - (id_medico, fecha)
+  - (id_paciente, fecha)
+end note
+
+note right of NOT
+Índice sugerido:
+  - (id_cita, tipo)
+end note
+
+note right of AGE
+Regla de negocio crítica:
+La agenda define los slots disponibles.
+Las citas deben validar contra agenda
+antes de confirmar.
+end note
+@enduml

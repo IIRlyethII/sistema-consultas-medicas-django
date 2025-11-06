@@ -1,0 +1,56 @@
+@startuml
+left to right direction
+skinparam usecase {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam actorStyle stickman
+title Diagrama de Casos de Uso - Sistema de Gestión de Consultas Médicas Online
+
+actor "Médico" as Medico
+actor Administrador
+actor "Servicio de Notificaciones" as Notif <<externo>>
+actor Paciente
+
+rectangle "Sistema de Gestión de Consultas Médicas Online" as Sistema {
+
+  ' Agrupo reserva para reducir cruces
+  together {
+    (UC2 Reservar Cita) as UC2
+    (UC2.1 Validar disponibilidad) as UC21
+    (UC2.2 Notificar confirmación) as UC22
+  }
+
+  (UC1 Registrarse / Autenticarse) as UC1
+  (UC3 Consultar mis citas) as UC3
+  (UC4 Modificar/Cancelar cita) as UC4
+  (UC4.1 Notificar cambio/cancelación) as UC41
+  (UC5 Gestionar agenda de médico) as UC5
+  (UC6 Gestionar médicos y especialidades) as UC6
+  (UC7 Registrar consulta/receta) as UC7
+  (UC8 Generar reportes) as UC8
+}
+
+' Asociaciones SIN flechas
+Paciente -- UC1
+Paciente -- UC2
+Paciente -- UC3
+Paciente -- UC4
+Medico  -- UC5
+Medico  -- UC7
+Administrador -- UC6
+Administrador -- UC8
+
+' Actor externo a extensiones de notificación (puede quedar con flecha o sin)
+Notif -- UC22
+Notif -- UC41
+
+' Relaciones estructurales
+UC2  ..> UC21 : <<include>>
+UC22 ..> UC2  : <<extend>>
+UC41 ..> UC4  : <<extend>>
+
+note left of UC1
+La autenticación aplica a Paciente, Médico y Administrador.
+end note
+@enduml

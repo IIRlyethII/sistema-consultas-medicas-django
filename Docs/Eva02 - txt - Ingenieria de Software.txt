@@ -1,0 +1,406 @@
+Evaluación N°2 – Sistema de Gestión de 
+Consultas Médicas Online
+
+
+
+
+
+Integrantes: Jaziel Chapeta, Benjamín Cruces, Sergio Hidalgo 
+Carrera: Analista Programador
+Asignatura: Ingeniería de Software
+Profesor: Sebastián Alejando Hernández
+Fecha: 13/10/25
+ 
+Contenido
+1.	Resumen Ejecutivo	4
+2.	Contexto del Caso y Alcance del Sistema	5
+2.1. Contexto general	5
+2.2. Problemática	5
+2.3. Objetivo general	5
+2.4. Objetivos específicos	6
+2.5. Alcance del proyecto (EV2)	6
+2.6. Beneficiarios	6
+3.	Metodología y Ciclo de Vida del Proyecto	7
+3.1. Enfoque metodológico	7
+3.2. Justificación de la elección de Scrum	7
+3.3. DoR / DoD y ceremonias	7
+3.4. Roles dentro del proyecto	8
+3.5. Estructura de los sprints	8
+3.6. Herramientas de apoyo	9
+3.7. Beneficios esperados	9
+4.	Planificación del Proyecto	10
+4.1. Product Backlog	10
+4.2. Historias de usuario	11
+4.3. Sprint Backlog	12
+4.4. Roadmap general del proyecto	12
+4.5. Cronograma simplificado	13
+4.6. Seguimiento y control	13
+5.	Levantamiento de Requerimientos y Co-Creación	14
+5.1. Técnicas aplicadas	14
+5.2. Requerimientos Funcionales	15
+5.3. Requerimientos No Funcionales	16
+5.4. Validación de Requerimientos	17
+5.5. Resultados de la co-creación	17
+6.	Diseño de la solución	18
+6.1. Diagrama de Casos de Uso	18
+6.2. Diagrama(s) de Actividad	19
+6.3. Modelo Entidad-Relación (físico)	20
+6.4. Diagrama de Componentes	21
+6.5. Trazabilidad RF/RNF ↔ Diseño	22
+6.6. Matriz de trazabilidad	22
+7.	Riesgos, supuestos y mitigaciones	23
+7.1. Supuestos del proyecto	23
+7.2. Matriz de riesgos	24
+8.	Métricas de seguimiento	25
+8.1. Métricas funcionales	25
+8.2. Métricas técnicas	25
+8.3. Medición y reporting	26
+RACI mínimo por entregable	26
+9.	Conclusiones	27
+9.1. Conclusiones	27
+9.2. Limitaciones (EV2)	27
+9.3. Próximos pasos	28
+10.	Referencias	29
+
+ 
+1.	Resumen Ejecutivo
+El presente informe desarrolla el análisis, planificación y diseño de un Sistema de Gestión de Consultas Médicas Online para una clínica que actualmente opera con procesos manuales de agendamiento y coordinación. Esta situación genera demoras, duplicidad de reservas y baja trazabilidad, afectando la experiencia de pacientes y la eficiencia operativa del establecimiento.
+La propuesta adopta metodología ágil (Scrum) para avanzar de forma iterativa y colaborativa con los actores clave (pacientes, médicos y administración), aplicando co-creación en la toma de requerimientos. A partir de estas instancias, se definieron requerimientos funcionales y no funcionales con criterios de aceptación verificables y trazabilidad hacia el diseño.
+El alcance de esta evaluación (EV2) comprende la elaboración de diagramas UML —Casos de Uso, Actividades, Modelo Entidad-Relación (físico) y Componentes— además de la planificación (backlog, sprints y cronograma), matriz de riesgos y métricas (KPIs) para seguimiento. Como soporte técnico, se incluye un esquema SQL inicial que materializa reglas de negocio críticas (p. ej., unicidad de slot para evitar doble reserva por médico/fecha/hora).
+El valor esperado se refleja en mejoras concretas de servicio y operación, medidas mediante indicadores objetivo:
+•	Tiempo de respuesta de operaciones críticas < 3 s,
+•	Tasa de confirmación de citas ≥ 85 %,
+•	Éxito de notificaciones (correo/SMS) ≥ 97 %,
+•	Disponibilidad del sistema ≥ 95 %.
+Con ello, se sientan bases sólidas para un MVP escalable, seguro y orientado a la experiencia del usuario, dejando para etapas futuras funciones ampliadas (teleconsulta, pagos en línea y reportes avanzados).
+ 
+2.	Contexto del Caso y Alcance del Sistema 
+2.1. Contexto general
+El caso de estudio corresponde a una clínica que actualmente gestiona las citas médicas de manera manual, lo cual genera demoras, confusiones y dificultades en la coordinación entre pacientes, médicos y personal administrativo.
+El sistema existente no cuenta con una plataforma digital centralizada, lo que impide realizar reservas en línea, visualizar disponibilidad de horarios o acceder a historiales médicos de forma rápida.
+Este escenario evidencia una necesidad de transformación digital en los procesos de atención y administración, con el fin de reducir los tiempos de espera, evitar duplicidades en las reservas y mejorar la trazabilidad de la información clínica.
+
+2.2. Problemática
+La ausencia de un sistema integrado provoca:
+•	Pérdida de tiempo en la gestión manual de citas.
+•	Errores frecuentes en la asignación de médicos o especialidades.
+•	Dificultad de los pacientes para realizar cambios o cancelaciones.
+•	Escasa visibilidad del estado de las reservas y disponibilidad del personal médico.
+Estas deficiencias repercuten directamente en la satisfacción del paciente y en la eficiencia operativa del centro médico.
+
+2.3. Objetivo general
+Diseñar e implementar un sistema de gestión de consultas médicas online que permita agendar, modificar, cancelar y confirmar citas de manera automatizada, proporcionando acceso controlado tanto a pacientes como a profesionales de salud y personal administrativo.
+
+ 
+2.4. Objetivos específicos
+•	Optimizar el proceso de reserva mediante un flujo digital centralizado.
+•	Integrar los módulos de pacientes, médicos, agenda y notificaciones.
+•	Mejorar la trazabilidad y registro de información de cada cita.
+•	Reducir la carga administrativa a través de automatización de tareas.
+•	Aumentar la satisfacción de los usuarios finales mediante un sistema fácil, confiable y disponible en línea.
+
+2.5. Alcance del proyecto (EV2)
+Este documento contempla la etapa de análisis y diseño del sistema, aplicando herramientas y técnicas UML según la rúbrica institucional.
+El alcance de la Evaluación 2 incluye:
+•	Definición de requerimientos funcionales y no funcionales.
+•	Elaboración de diagramas UML: Casos de Uso, Actividades, Modelo Entidad-Relación físico y Componentes.
+•	Aplicación de metodología ágil (Scrum) para estructurar la planificación del desarrollo.
+•	Identificación de riesgos, métricas y estrategias de validación.
+No se incluye aún la implementación del sistema ni pruebas de software, las cuales se proyectan para etapas posteriores.
+
+
+2.6. Beneficiarios 
+•	Pacientes: Acceso fácil y rápido a citas médicas, reduciendo desplazamientos.
+•	Médicos: Mejor control de su agenda y registros clínicos.
+•	Administración: Automatización de reportes y estadísticas de atención. 
+3.	Metodología y Ciclo de Vida del Proyecto
+3.1. Enfoque metodológico
+Para el desarrollo del sistema de gestión de consultas médicas online se adopta la metodología ágil Scrum, la cual permite un trabajo iterativo, colaborativo y adaptable ante los cambios de requerimientos que puedan surgir durante el proceso de análisis y diseño.
+Scrum es idóneo en este contexto porque la clínica requiere retroalimentación constante de los usuarios finales —pacientes, médicos y personal administrativo— para validar los flujos de reserva, notificación y atención médica. Este modelo promueve la co-creación continua con los actores del sistema, asegurando que el producto evolucione según las necesidades reales detectadas.
+
+3.2. Justificación de la elección de Scrum
+La elección de Scrum se fundamenta en los siguientes criterios:
+•	Flexibilidad: permite modificar o agregar requerimientos sin afectar la estructura del proyecto.
+•	Iteración continua: cada sprint produce un incremento funcional validable.
+•	Colaboración activa: fomenta la comunicación entre los distintos roles, facilitando la validación temprana con los usuarios clave.
+•	Entrega temprana de valor: cada iteración busca entregar una versión funcional del sistema, mejorando gradualmente la experiencia del usuario.
+•	Transparencia: el uso de tableros de tareas (como Trello o Jira) permite controlar el avance, los bloqueos y las prioridades de manera visual y compartida.
+En comparación con metodologías tradicionales como el modelo en cascada, Scrum ofrece mayor adaptabilidad frente a cambios y permite detectar errores o brechas desde las primeras fases de diseño.
+
+3.3. DoR / DoD y ceremonias
+Definiciones de calidad
+•	DoR (Definition of Ready): HU con descripción, criterio de aceptación medible, prioridad, y dependencia resuelta.
+•	DoD (Definition of Done): HU validada con prueba de aceptación, actualizada en tablero y documentada.
+Ceremonias Scrum: Planning (inicio de sprint), Daily (15’), Review (demo de entregables), Retrospective (mejoras del proceso).
+3.4. Roles dentro del proyecto
+Rol	Descripción	Integrante responsable
+Product Owner (PO)	Define y prioriza los requerimientos del sistema. Actúa como enlace entre los usuarios y el equipo de desarrollo.	Representante del cliente o tutor docente.
+Scrum Master (SM)	Facilita la metodología, elimina obstáculos y asegura la correcta ejecución de los sprints.	Integrante principal del grupo
+Equipo de Desarrollo	Encargado del análisis, modelado UML y diseño de la base de datos y componentes.	Equipo técnico asignado.
+Stakeholders	Pacientes, médicos y personal administrativo que participan en la validación y pruebas del sistema.	Participantes externos simulados.
+
+
+3.5. Estructura de los sprints
+El proyecto se planifica en tres sprints de corta duración (1 semana cada uno), con entregables parciales y verificables:
+Sprint	Objetivo principal	Entregable
+Sprint 1: Levantamiento y análisis	Toma de requerimientos, identificación de actores y definición del backlog inicial.	Lista de requerimientos, historias de usuario y diagramas de casos de uso preliminares.
+Sprint 2: Diseño funcional	Elaboración de diagramas de actividad y modelo entidad-relación físico.	Diagramas UML validados, modelo entidad-relación físico.
+Sprint 3: Diseño técnico y validación	Creación del diagrama de componentes y validación final con stakeholders.	Diagrama de componentes, matriz de riesgos y métricas.
+
+3.6. Herramientas de apoyo
+Para apoyar la gestión ágil y el modelado del sistema, se utilizarán las siguientes herramientas:
+•	Gestión y seguimiento: Trello / Notion / Jira (para control del backlog y tareas).
+•	Modelado UML: Draw.io / Visual Paradigm / Lucidchart.
+•	Base de datos: MySQL Workbench (para el MER físico).
+•	Documentación y control de versiones: Google Drive y GitHub (registro de avances y diagramas).
+
+3.7. Beneficios esperados
+La aplicación de Scrum permitirá:
+•	Mantener una comunicación fluida entre los actores del sistema.
+•	Asegurar la trazabilidad de los requerimientos hasta el diseño final.
+•	Facilitar la validación continua del producto con entregas parciales.
+•	Reducir el riesgo de errores de diseño y requisitos mal interpretados.
+•	Garantizar la entrega de un sistema ajustado a las necesidades del cliente.
+
+ 
+4.	Planificación del Proyecto
+4.1. Product Backlog
+El Product Backlog reúne los requerimientos funcionales principales identificados durante la etapa de análisis. Cada ítem se describe como una épica o historia de usuario con su respectivo valor para el negocio.
+ID	Épica / Funcionalidad principal	Descripción resumida	Prioridad	Valor para el usuario
+A1	Gestión de usuarios	Permitir el registro, autenticación y roles.	Alta	Control de acceso seguro.
+A2	Gestión de citas médicas	Permitir reservar, modificar o cancelar citas según disponibilidad del médico.	Alta
+	Flujo central del sistema.
+A3	Agenda de médicos	Administrar horarios y disponibilidad de cada profesional.	Media	Mejora de coordinación interna.
+A4	Notificaciones automáticas	Enviar correos o SMS para confirmar y recordar citas.	Media	Reduce ausencias y olvidos.
+A5	Registro de consultas	Guardar diagnóstico, tratamiento y recetas digitales.	Media	Mantiene trazabilidad clínica.
+A6	Reportes administrativos	Generar informes de citas, pacientes y médicos atendidos.	Baja	Facilita toma de decisiones.
+
+ 
+4.2. Historias de usuario
+Cada historia se escribe en formato estándar:
+ID	Historia de usuario	Criterios de aceptación
+HU-01	Paciente: quiero registrarme y acceder al sistema para poder agendar mis citas.	- El sistema valida datos obligatorios.
+- Confirma el registro por correo electrónico.
+HU-02	Paciente: quiero reservar una cita médica según especialidad y horario disponible.	- Solo se listan slots libres del médico seleccionado.
+- Al confirmar, se crea Cita con estado pendiente y se envía notificación.
+- Si el slot cambió de estado durante la confirmación, rechazar y mostrar “slot ocupado”.
+HU-03	Médico: quiero visualizar mis citas agendadas para organizar mi agenda diaria.	Lista citas por fecha y estado (pendiente, atendida, cancelada).
+HU-04	Administrador: quiero registrar nuevos médicos y especialidades.	Permite CRUD (crear, leer, actualizar, eliminar) de médicos y especialidades.
+HU-05	Paciente: quiero recibir recordatorios automáticos de mis citas próximas.	Envía notificación 24 h antes del turno.
+
+
+ 
+4.3. Sprint Backlog
+Sprint	Objetivo principal	Historias / tareas incluidas	Entregables esperados
+Sprint 1 – Análisis y Requerimientos	Levantamiento de necesidades y co-creación.	HU-01 
+HU-02 
+HU-04
+	- Matriz de requerimientos.
+- Diagrama de casos de uso.
+- Lista de actores.
+Sprint 2 – Diseño funcional	Representación de flujos del sistema.	HU-02
+HU-03
+HU-05	- Diagrama de actividades.
+- Modelo entidad-relación físico.
+Sprint 3 – Diseño técnico	Estructura modular y validación.	Todas las historias integradas	- Diagrama de componentes.
+- Informe de validación y métricas.
+
+4.4. Roadmap general del proyecto
+Fase	Semana estimada	Entregable clave
+Levantamiento y análisis	Semana 1	Requerimientos, backlog y casos de uso.
+Diseño funcional	Semana 2	Diagramas de actividad y modelo ER.
+Diseño técnico	Semana 3	Diagrama de componentes y revisión general.
+Presentación EV2	Semana 4	Informe final y exposición.
+
+ 
+4.5. Cronograma simplificado
+Actividad	S1	S2	S3	S4
+Toma de requerimientos y backlog	13–19/oct			
+Elaboración de casos de uso	13–19/oct			
+Diagramas de actividad		20–26/oct		
+Modelo entidad-relación		20–26/oct		
+Diagrama de componentes			27/oct–2/nov	
+Revisión y entrega EV2				3–9/nov
+
+
+4.6. Seguimiento y control
+El seguimiento se realizará mediante tableros ágiles (Trello o Notion) donde se registrarán las tareas por estado:
+•	To Do (Por hacer)
+•	Doing (En proceso)
+•	Done (Completado)
+Cada tarea tendrá una descripción, responsable, fecha de inicio y fin, y etiquetas según prioridad.
+Los avances serán revisados al final de cada sprint, aplicando retrospectivas para identificar mejoras.
+
+ 
+5.	Levantamiento de Requerimientos y Co-Creación
+5.1. Técnicas aplicadas
+Durante la fase de análisis se emplearon estrategias de co-creación basadas en la colaboración con los futuros usuarios del sistema (pacientes, médicos y personal administrativo).
+El objetivo fue comprender las necesidades reales del proceso de atención y traducirlas en requerimientos precisos para el diseño del sistema.
+Las técnicas utilizadas:
+Técnica	Descripción	Aplicación en el proyecto
+Entrevistas semiestructuradas	Reuniones simuladas con médicos y administrativos para identificar problemas del proceso actual.	Se detectaron retrasos por falta de sincronización entre agenda y disponibilidad real.
+Lluvia de ideas (Brainstorming)	Sesión colaborativa entre los stakeholders para proponer soluciones y priorizar	Permitió definir como prioridad la reserva online y las notificaciones automáticas.
+Historias de usuario	Representación de necesidades desde la perspectiva del usuario final.	Generaron claridad sobre los flujos principales (registro, reserva y notificación).
+Mapa de procesos (BPMN / Actividad UML)	Diagramación del flujo de atención.	Facilitó la validación de pasos y puntos críticos del sistema.
+
+
+ 
+5.2. Requerimientos Funcionales
+Los requerimientos funcionales describen las operaciones y comportamientos que el sistema debe ejecutar.
+A continuación se presenta la matriz de requerimientos funcionales con su identificador, descripción, prioridad y criterios de aceptación.
+ID	Descripción del Requerimiento	Prioridad	Criterios de aceptación
+RF-01	El sistema debe permitir el registro y autenticación de usuarios (pacientes, médicos y administradores).	Alta	El sistema valida credenciales y muestra interfaz correspondiente al rol.
+RF-02	El paciente podrá reservar citas médicas seleccionando especialidad, médico y horario disponible.	Alta	Se visualizan solo horarios libres. Confirmación automática tras la reserva.
+RF-03	El sistema debe permitir modificar o cancelar una cita antes de su ejecución.	Media	El cambio genera una nueva notificación al paciente y al médico.
+RF-04	Los médicos podrán consultar su agenda de citas filtrada por fecha y estado.	Media	La lista muestra citas “pendientes”, “atendidas” o “canceladas”.
+RF-05	El sistema debe enviar recordatorios por correo o SMS antes de la cita.	Alta	La notificación se envía 24 h antes y al confirmar la reserva.
+RF-06	Los administradores podrán registrar nuevos médicos y especialidades.	Media	Formulario validado y datos almacenados correctamente en la BD.
+RF-07	El sistema generará reportes estadísticos sobre citas y atención médica.	Baja	Reporte descargable con filtros de fecha y especialidad.
+
+ 
+5.3. Requerimientos No Funcionales
+Los requerimientos no funcionales establecen condiciones de calidad, seguridad y rendimiento que debe cumplir el sistema.
+ID	Tipo	Descripción del Requerimiento	Criterios de aceptación
+RNF-01	Usabilidad	La interfaz debe ser intuitiva y accesible desde dispositivos móviles y PC.	Prueba de usuarios: menos de 3 errores promedio por tarea.
+RNF-02	Rendimiento	Las operaciones principales (login, reserva, cancelación) deben ejecutarse en < 3 s.	Medición de tiempos promedio en entorno de prueba.
+
+RNF-03	Seguridad	Toda comunicación entre cliente y servidor debe emplear HTTPS y cifrado de contraseñas.	Verificación del protocolo SSL y hash en BD.
+RNF-04	Disponibilidad	El sistema debe estar disponible al menos el 95 % del tiempo mensual.	Registro automático de uptime en servidor.
+RNF-05	Escalabilidad	El sistema debe permitir la incorporación de nuevas especialidades o sedes sin reestructurar el código base.	Prueba de ampliación controlada en entorno de desarrollo.
+RNF-06	Mantenibilidad	El código debe documentarse y versionarse con GitHub.	Revisión de commits y documentación técnica.
+
+ 
+5.4. Validación de Requerimientos
+Los requerimientos fueron validados mediante:
+•	Revisión grupal (peer review) entre analistas y stakeholders simulados.
+•	Prototipo de baja fidelidad que permitió verificar el flujo de reserva y confirmación.
+•	Criterios de aceptación definidos para cada historia de usuario.
+•	Trazabilidad entre requerimientos → historias → diagramas UML.
+Este proceso aseguró que cada requisito sea:
+•	Claro: redactado sin ambigüedad.
+•	Consistente: sin contradicciones internas.
+•	Verificable: evaluable mediante pruebas o validaciones.
+•	Prioritario: clasificado según impacto funcional.
+
+5.5. Resultados de la co-creación
+Como resultado de la interacción con los participantes:
+•	Se identificó la necesidad de incluir un sistema de recordatorios automáticos como prioridad.
+•	Se eliminó la idea inicial de “teleconsulta” por considerarse fuera del alcance actual.
+•	Se ajustó el proceso de reserva para permitir cancelación y reprogramación flexible.
+•	Se reforzó la importancia de la seguridad y privacidad de los datos clínicos.
+Estos hallazgos se incorporaron al backlog y orientaron el diseño de los diagramas UML presentados en las siguientes secciones.
+
+ 
+6.	Diseño de la solución
+6.1. Diagrama de Casos de Uso
+ 
+Ilustración 1 Diagrama de Casos de Uso
+6.2. Diagrama(s) de Actividad
+ 
+Ilustración 2 Diagrama de Actividades
+6.3. Modelo Entidad-Relación (físico)	
+ 
+Ilustración 3 Diagrama de Entidad Relación
+6.4. Diagrama de Componentes
+ 
+Ilustración 4 Diagrama de Componentes.
+ 
+6.5. Trazabilidad RF/RNF ↔ Diseño
+•	RF-02 / RF-03 / RF-05 se materializan en UC2/UC4 y flujos de Actividades, más Citas, Agendas, Notificaciones.
+•	RNF-02 (rendimiento): índices en Citas y colas de notificación asíncronas.
+•	RNF-03 (seguridad): HTTPS, password_hash, separación de roles.
+•	RNF-04 (disponibilidad): desacople de notificaciones y jobs, que toleran fallos.
+
+6.6. Matriz de trazabilidad
+RF	UC relacionado	Actividad relacionada	Entidad/Regla BD	Componente/Servicio	KPI asociado
+RF-02 Reserva	UC2	Flujo “Reservar cita”	Citas + uq_cita_slot	API_Citas, AgendaSvc	Tiempo de reserva, Confirmación %
+RF-03 Mod/Cancel	UC4	Flujo “Modificar/Cancelar”	Citas.estado	API_Citas, NotifSvc	Reprogramaciones %, Cancelaciones con aviso %
+RF-05 Notif.	UC2.2 / UC4.1	“Recordatorio automático”	Notificaciones	NotifSvc + Pasarela	Éxito en notif. %
+RF-04 Agenda médico	UC5	(subflujo consulta agenda)	Citas, índices	API_Citas	Tiempo respuesta < 3 s
+
+ 
+7.	Riesgos, supuestos y mitigaciones
+7.1. Supuestos del proyecto
+•	Los usuarios clave (paciente, médico, administración) estarán disponibles para validar entregables al cierre de cada sprint.
+•	La clínica cuenta con conectividad estable y un entorno mínimo para desplegar BD y backend.
+•	Se utilizará un proveedor de correo/SMS con documentación y sandbox de pruebas.
+•	La política de protección de datos de la clínica permite el manejo de datos personales bajo buenas prácticas (encriptación, control de acceso).
+•	Los horarios de los médicos se administran internamente y son la fuente de verdad para la agenda.
+ 
+7.2. Matriz de riesgos
+ID	Riesgo	Prob	Impacto	Nivel	Señales tempranas	Mitigación	Plan de contingencia
+R1	Doble reserva por inconsistencia de agenda	M	A	A	Quejas por choques de horario	Regla de unicidad (id_medico, fecha, hora) en BD + validación en API	Reprogramación prioritaria + notificación inmediata
+R2	Fallo en notificaciones (correo/SMS)	M	M	M	Tasa de envío < 95%	Servicio de notificaciones asíncrono con reintentos e informes	Aviso por correo alterno y marcación manual desde Admin
+R3	Demoras en validación de stakeholders	M	M	M	Retrasos en firmas o feedback	Agendar demos fijas por sprint + entregables pequeños	Aceptación tácita si no hay observaciones en 48h
+R4	Brecha de seguridad (credenciales/HTTPS)	B	A	M	Scans o hallazgos en revisión	HTTPS obligatorio, hash de contraseñas, roles/ACL	Deshabilitar endpoints afectados, rotar claves, parche
+R5	Rendimiento insuficiente en horas pico	B	M	B /M	Tiempos > 3s por operación	Índices en Citas, consultas paginadas, caché de catálogos	Escalar recursos; colas para operaciones no críticas
+R6	Calidad de datos (emails/telef. inválidos)	M	B	B	Rebotes de correo elevados	Validación de formato en UI y API	Verificación posterior o contacto por otro canal
+R7	Cambios de alcance durante EV2	M	M	M	Nuevas “ideas” a mitad de sprint	Gestión de backlog y priorización visible	Replanificar siguiente sprint; documentar trade-offs
+B = Bajo
+M = Medio
+A = Alto
+8.	Métricas de seguimiento
+Objetivo: Medir si el sistema entrega valor (uso real, puntualidad, reducción de errores) y si cumple los RNF (rendimiento, disponibilidad, calidad).
+8.1. Métricas funcionales
+KPI	Definición	Fórmula	Meta inicial
+Tasa de confirmación	% de citas confirmadas por los pacientes	confirmadas / reservadas * 100	>= 85 %
+No-show rate	% de citas no asistidas	no_asistidas / confirmadas * 100	<= 10 %	
+Reprogramaciones	% de citas reprogramadas	reprogramadas / reservadas * 100	<= 15 %
+Cancelaciones con aviso	% de cancelaciones realizadas ≥24h antes	canc_24h / canceladas * 100	>= 70 %
+Tiempo medio de reserva	Segundos promedio para completar una reserva	Promedio de (t_fin − t_inicio)	<= 120 s
+
+8.2. Métricas técnicas
+KPI	Definición	RNF asociado	Meta
+Disponibilidad	Porcentaje de uptime mensual	RNF-04	>= 95 %
+Tiempo de respuesta	Mediana de respuesta de endpoints críticos (login, reservar, cancelar)	RNF-02	< 3 s	
+Éxito en notificaciones	% de correos/SMS entregados	RNF-02/04	>= 97 %
+Incidentes de seguridad	Vulnerabilidades críticas abiertas	RNF-03	0 %
+Cobertura de trazabilidad	% de RF con HU y casos de prueba asociados	Calidad	>= 90 %
+
+8.3. Medición y reporting
+•	Telemetría de API (logs con latencia, códigos de estado).
+•	Dashboard con series semanales de KPIs.
+•	Alertas: notificaciones si disponibilidad < 95% o si “éxito en notificaciones” < 97%.
+•	Ciclo de mejora: revisar KPIs en la retrospectiva para ajustar backlog.
+RACI mínimo por entregable
+Entregable	Responsable	Aprueba	Consulta	Informa
+Requerimientos y HU	Equipo análisis	PO	Stakeholders	SM
+Casos de uso y actividades	Equipo diseño	PO	Médicos/Admin	SM
+MER y componentes	Equipo diseño	PO	Dev/DBA	SM
+Informe final EV2	Jefe de equipo	Docente	Equipo	Stakeholders
+
+
+
+ 
+9.	Conclusiones
+9.1. Conclusiones
+•	El sistema de gestión de consultas médicas online aborda la principal brecha detectada: la ineficiencia en la reserva y coordinación de citas, integrando agenda de médicos, disponibilidad y notificaciones automáticas.
+•	La adopción de Scrum permitió trazabilidad desde las necesidades (co-creación) hacia requerimientos (RF/RNF) y su reflejo en UML (casos de uso, actividades, MER físico y componentes), reduciendo riesgos de interpretación.
+•	Las reglas de negocio críticas (p. ej., unicidad de slots (id_medico, fecha, hora)) y la separación del servicio de notificaciones fortalecen la consistencia operativa y la disponibilidad del sistema.
+•	La definición de KPIs funcionales y técnicos da una base objetiva para evaluar el valor entregado (tasa de confirmación, no-show) y el cumplimiento de RNF (rendimiento, disponibilidad, seguridad).
+•	El schema SQL incluido estandariza la base de datos inicial y acelera una futura implementación o prototipo funcional.
+
+9.2. Limitaciones
+•	Alcance centrado en análisis y diseño; la implementación y pruebas quedan fuera de esta entrega.
+•	Teleconsulta, pagos en línea y portal avanzado de historial clínico se consideran futuros incrementos, no cubiertos en EV2.
+•	Las validaciones de usabilidad y accesibilidad se mantuvieron a nivel de criterios y métricas objetivo; pruebas con usuarios reales son futuras.
+
+ 
+9.3. Próximos pasos
+1.	Prototipo de Alta Fidelidad (Sprint técnico 0): pantallas clave (registrarse, reservar, mis citas, agenda médica).
+2.	MVP funcional (Iteración 1–2): login/roles, reserva y notificaciones asíncronas; despliegue en entorno de pruebas.
+3.	Pruebas y Métricas: monitoreo de KPIs (t. respuesta < 3 s; éxito notificaciones ≥ 97 %; confirmación ≥ 85 %).
+4.	Endurecimiento de Seguridad: políticas de contraseñas, logs de auditoría y controles de acceso por rol.
+5.	Extensiones: reportes avanzados, reprogramación masiva por bloqueos, módulo de recetas con firma digital (si aplica normativa).
+6.	Plan de adopción: capacitación breve (pacientes/médicos/admin), manuales y FAQs.
+
+ 
+10.	Referencias
+
+INACAP. (2025). Unidad II: Toma de requerimientos y co-creación [Diapositivas de clase].
+INACAP. (2025). Unidad II: Diagramas UML [Diapositivas de clase].
+INACAP. (2025). Unidad II: Diagrama de Casos de Uso [Diapositivas de clase].
+INACAP. (2025). Unidad II: Diagrama de Actividades [Diapositivas de clase].
+INACAP. (2025). Unidad II: Diagrama de Componentes [Diapositivas de clase].
+INACAP. (2025). TI3043 – Rúbrica de evaluación EV2 [Documento institucional].
+INACAP. (2025). TI3043 – Caso de estudio EV2 [Documento institucional].

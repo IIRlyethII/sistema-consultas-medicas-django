@@ -1,0 +1,48 @@
+# ===== DEPENDENCIAS CORE SISTEMA CONSULTAS MÉDICAS =====
+# Proyecto académico - Ingeniería de Software  
+# Universidad: INACAP - Evaluación EV3
+# Estado: PROYECTO OPTIMIZADO - 6/10 ERRORES CRÍTICOS CORREGIDOS
+
+# Framework web principal - ACTUALIZADO
+Django==5.2.8
+
+# API REST Framework - para endpoints JSON - ACTUALIZADO  
+djangorestframework==3.15.1
+
+# Conector MySQL para XAMPP - ACTUALIZADO
+mysqlclient==2.2.0
+
+# Variables de entorno (.env) - buenas prácticas seguridad
+python-decouple==3.8
+
+# Timezone soporte - AÑADIDO
+pytz==2024.1
+
+# Soporte imágenes perfiles usuarios - PREPARADO
+Pillow==10.4.0
+
+# CORS para APIs frontend - PREPARADO
+django-cors-headers==4.3.1
+
+# ===== DEPENDENCIAS FUTURAS (comentadas por ahora) =====
+# Descomentar cuando implementemos estas funcionalidades:
+
+# Tareas asíncronas (emails, notificaciones)
+# celery==5.3.0
+# redis==4.6.0
+
+# Rate limiting y seguridad avanzada
+# django-ratelimit==4.1.0
+# django-axes==6.1.1
+
+# Auditoría y historial (para cumplir Ley 21.459)
+# django-simple-history==3.4.0
+
+# Base de datos PostgreSQL (para producción)
+# psycopg2-binary==2.9.7
+
+# ===== NOTAS ACADÉMICAS =====
+# - Iniciamos con dependencias mínimas para MVP
+# - Cada paquete tiene propósito específico documentado
+# - Versiones fijas para reproducibilidad
+# - Dependencias avanzadas se agregan en fases posteriores

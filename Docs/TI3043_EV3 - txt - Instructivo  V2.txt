@@ -1,0 +1,53 @@
+Unidad 3: Evaluación Sumativa 3. 
+ Instructivo de evaluación   
+II.	Instrucciones Generales 
+1.	Desarrollar un prototipo de SW. El prototipo debe ser entregado como una aplicación funcional que cumpla con los requerimientos definidos en el caso expuesto.
+2.	El desarrollo será de manera grupal (Max. 3 integrantes).
+3.	Asegurarse de que los archivos entregados estén organizados y sean accesibles para la evaluación.
+4.	Los archivos deben ser cargado en formato Comprimido en nuestro ambiente de aprendizaje.
+
+III.	Instrucciones Especificas
+
+Cada grupo deberá:
+1.	Describir las nuevas tendencias tecnológicas relacionadas con Cloud Computing, considerando los conceptos de SaaS e IaaS, y explicar cómo estas pueden aplicarse al sistema de gestión de consultas médicas online para aportar beneficios como escalabilidad, disponibilidad y reducción de costos.
+2.	Explicar la importancia de la confiabilidad del software para los negocios, destacando cómo incide en el ámbito de la salud y considerando los códigos de ética profesional junto con los instrumentos jurídicos que regulan la informática y la seguridad de la información, incluyendo la normativa de delitos informáticos vigente en Chile.
+3.	Producir un prototipo funcional del sistema, de acuerdo con los requerimientos definidos previamente y los sistemas críticos del proceso. El prototipo debe implementar al menos las siguientes funcionalidades:
+o	Registro y autenticación de pacientes y doctores.
+o	Gestión de agendas médicas por parte de los doctores.
+o	Reserva, confirmación y cancelación de citas en línea con notificaciones.
+o	Registro de consultas, diagnósticos y prescripción de medicamentos.
+Este prototipo debe elaborarse aplicando buenas prácticas OWASP para el desarrollo seguro y considerando medidas que mitiguen riesgos de delitos informáticos.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+IV.	Caso de Estudio
+Para el desarrollo el prototipo deberá abordar el siguiente caso (visto anteriormente):
+Sistema de Gestión de Consultas Médicas Online 
+La clínica Salud Total, ubicada en la ciudad, busca modernizar su proceso de agendamiento y atención de consultas médicas. Actualmente, los pacientes deben llamar por teléfono o asistir presencialmente para pedir horas con un especialista, lo que genera:
+o	Altos tiempos de espera en la atención.
+o	Confusión en los horarios por falta de un registro centralizado.
+o	Baja satisfacción de los pacientes debido a cancelaciones sin aviso.
+o	Escaso control administrativo de la ocupación de médicos y salas.
+La dirección de la clínica desea implementar un sistema web con soporte móvil que permita:
+1.	Registro de pacientes con datos personales y antecedentes médicos básicos.
+2.	Gestión de agendas médicas: cada doctor podrá definir sus horas disponibles.
+3.	Reserva en línea de citas médicas por parte de los pacientes.
+4.	Confirmación y cancelación de citas con notificación vía correo electrónico o SMS.
+5.	Registro de consultas realizadas, diagnósticos y prescripción de medicamentos.
+Reportes administrativos para el área de gestión (ej. número de consultas por especialidad, porcentaje de ocupación, etc.).

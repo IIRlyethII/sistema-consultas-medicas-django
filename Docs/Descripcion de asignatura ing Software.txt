@@ -1,0 +1,96 @@
+1 . Introducción a la ingeniería de software. 
+
+Aprendizajes Esperados
+1.1 Describe aspectos generales de la ingeniería de software para seleccionar metodologías o ciclos de vida apropiados, a partir del tipo de proyecto de software a desarrollar.
+
+Criterios de Evaluación
+1.1.1 Reconoce los fundamentos de la ingeniería de software, de acuerdo a los requerimientos del entorno empresarial y los tipos de proyecto.
+1.1.2 Identifica las etapas asociadas a la teoría general de sistemas en el proceso de ingeniería de software, a partir del tipo de proyecto a desarrollar.
+1.1.3 Describe los modelos y metodologías de desarrollo de software a partir del tipo de proyecto a desarrollar.
+1.1.4 Explica el marco de referencia asociado al desarrollo de software, a partir de los principios y estándares que aseguran la calidad de la solución a desarrollar.
+
+Contenidos mínimos obligatorios
+Qué es la ingeniería de software: Definición, origen, conceptos clave asociados.  
+Proceso de la ingeniería de software como disciplina. 
+Modelos y metodologías de desarrollo de software.  
+Conceptos sobre teoría general de sistemas: variables de problema, actividades en el tiempo, comportamiento, estructura. 
+Estándares de calidad de software (ISO 12207).
+
+Actividades mínimas obligatorias
+Actividad presencial: 
+
+Queda a determinación del docente en aula. 
+
+ 
+Actividad online: 
+
+Remítase al material instruccional desarrollado por el Área Académica.   
+
+
+2 . Co-creación, patrones y requerimientos del software. 
+
+Aprendizajes Esperados
+2.1 Aplica patrones de diseño de software y metodologías para la implementación de las etapas de análisis y diseño, considerando los requerimientos y las condiciones del proyecto.
+
+Criterios de Evaluación
+2.1.1 Selecciona una metodología y ciclo de vida de desarrollo de software, a partir del análisis e identificación de las necesidades y recursos del proyecto.
+2.1.2 Aplica diagramas UML para una propuesta de diseño, considerando estructura, patrones, comportamiento e interacción del sistema a modelar.
+2.1.3 Emplea diversas técnicas de co-creación y levantamiento de requerimientos, considerando la validación y participación con cliente.
+2.1.4 Implementa estándares de calidad al levantamiento y co-creación a los requerimientos, considerando las metodologías existentes con uso en los estándares de calidad.
+
+Contenidos mínimos obligatorios
+Ciclo de vida de un proyecto de software. 
+Metodologías para el desarrollo de software: Desarrollo Ágil Modelos tradicionales, Técnicas de levantamiento de requerimiento y co-creación. 
+Patrones de diseño (Singleton Factory, Observer, Adapter, Decretor, Strategy, Command). 
+Diagramas UML (Diagramas de caso de uso, de clase, de secuencia, de actividad, de componentes, de despliegue, de objetos). 
+Estándares de calidad de software ISO 12207, 33000 ex 15504, 9001, 25000. 
+
+Actividades mínimas obligatorias
+Actividad presencial: 
+Queda a determinación del docente en aula. 
+
+Actividad online: 
+Remítase al material instruccional desarrollado por el Área Académica.
+
+
+3 . Implementación, pruebas y calidad de software. 
+  
+Aprendizajes Esperados
+3.1 Desarrolla prototipos de proyecto de software para validar los requerimientos de co-creación con cliente, adaptando roles, funciones y metodologías según los desafíos que se presenten al equipo, considerando modelos de proceso y las norm
+
+Criterios de Evaluación
+
+3.1.1 Describe las nuevas tendencias tecnológicas, considerando conceptos SaaS, IaaS y Cloud Computing.
+3.1.2 Explica la importancia de la confiabilidad para los negocios, considerando los códigos de ética e instrumentos jurídicos que regulan la profesión y las organizaciones.
+3.1.3 Produce un prototipo de software, de acuerdo a los requerimientos del proyecto, los sistemas críticos del proceso, la normativa de delitos informáticos y buenas prácticas de desarrollo OWASP.
+3.1.4 Genera diagramas UML apropiados a la estructura, comportamiento o interacción del sistema a modelar, considerando adaptación de roles, funciones y metodologías según el desafío que se presente al equipo.
+3.1.5 Genera corrección del código de desarrollo del prototipo, a partir de los resultados de las pruebas de testing y los estándares de seguridad ISO 27000.
+
+Contenidos mínimos obligatorios
+Conceptos SaaS, IaaS, Cloud Computing. 
+Sistemas Distribuidos (cloud. Grid, cluster, mensajeria P2P). 
+Ley 21459: Normas sobre delitos informáticos. 
+OWASP TOP 10. 
+Estándares de calidad y seguridad de software ISO 12207, 33000 ex 15504, 9001, 25000, 27000. 
+Tipos de Arquitectura (capas, servicios SOA, cliente-servidor, microservicios, eventos). 
+
+Actividades mínimas obligatorias
+Actividad presencial: 
+Actividad Nº1: Generación de diagrama de prototipo de software (8 horas aproximadamente)  
+Los estudiantes de manera grupal y considerando la estrategia metodológica Aprendizaje Basado en Proyectos (ABPro) y el Trabajo Colaborativo (TC) con la técnica Práctica de Laboratorio/Taller (PLT) generan a partir de un caso de uso, un diagrama UML apropiado a la estructura, comportamiento e interacción de la solución de software. En el trabajo, deberán contemplar adaptar roles, funciones y metodologías según los desafíos que presente el caso propuesto.  
+
+
+Actividad online: 
+Remítase al material instruccional desarrollado por el Área Académica.
+
+
+BIBLIOGRAFÍA DE LA ASIGNATURA
+
+Análisis y diseño orientado a objetos de sistemas usando UML	Bennett, Simón	2006	9788448156404	McGraw Hill
+Ingeniería de software	Sommerville, Ian	2013	9786073206037	Addison Wesley
+Reflexiones sobre ingeniería de requisitos y pruebas de software	Echeverri, Jaime	2013	9789585807037	Corporación Universitaria Remington
+Ciclo de vida de desarrollo ágil de software seguro	Hernández Bejarno, Miguel	2020	9789585478442	Fundación Universitaria Los Libertadores
+Establece normas sobre delitos informáticos. Ley 21459. Disponible en: https://bcn.cl/32uaf	Chile. Ministerio de Justicia y Derechos Humanos	2022
+Estándares ISO	International Organization for Standardization	2023
+Software Engineering Body of Knowledge (SWEBOK)	Bourque, P.	2023	
+La guía definitiva de Scrum: Las reglas del juego	Schwaber, Ken	2020	

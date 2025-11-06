@@ -1,0 +1,380 @@
+Guía EV3: Implementación del “Sistema de Consultas Médicas Online” con Django en VS Code
+
+Objetivo: convertir el diseño de EV2 en un prototipo funcional (EV3) cumpliendo requerimientos, OWASP Top 10 y Ley 21.459 (delitos informáticos). Esta guía define arquitectura, pasos, snippets y checklist de entrega.
+
+1) Alcance del prototipo (qué debe funcionar)
+
+Funcionalidades mínimas
+
+Autenticación/roles: Paciente, Médico, Admin.
+
+Agenda médica: definición de slots por médico.
+
+Citas: reservar / confirmar / cancelar (sin doble reserva).
+
+Registro clínico: consulta + diagnóstico + prescripción.
+
+Notificaciones por email: confirmación y recordatorio 24 h (asíncronas).
+
+No funcionales clave
+
+Tiempo de respuesta < 3 s (login, reservar, cancelar).
+
+Disponibilidad ≥ 95% (enfoque: tareas asíncronas, reintentos).
+
+Seguridad: HTTPS en prod, CSRF, passwords hash, control de acceso por rol.
+
+2) Stack recomendado
+
+Backend: Django 5 + Django REST Framework (DRF)
+
+BD: SQLite (dev) / PostgreSQL (despliegue)
+
+Asíncrono: Celery + Redis (emails y recordatorios)
+
+Email: SMTP sandbox (p.ej., Mailtrap)
+
+UI: Django Templates + Bootstrap 5 (responsive)
+
+IDE: Visual Studio Code (extensiones: Python, Django, Black, isort, GitLens, REST Client)
+
+Python: 3.11+
+
+3) Setup rápido en VS Code
+# 1) Entorno
+python -m venv .venv
+. .venv/Scripts/activate     # Windows
+# source .venv/bin/activate  # Linux/Mac
+
+# 2) Dependencias
+pip install django djangorestframework django-filter psycopg2-binary
+pip install celery redis django-axes django-ratelimit django-simple-history python-dotenv
+
+# 3) Proyecto y apps
+django-admin startproject clinic && cd clinic
+python manage.py startapp accounts
+python manage.py startapp catalog
+python manage.py startapp agenda
+python manage.py startapp appointments
+python manage.py startapp notifications
+python manage.py startapp clinical
+
+# 4) DB y admin
+python manage.py makemigrations && python manage.py migrate
+python manage.py createsuperuser
+
+# 5) Ejecutar
+python manage.py runserver
+# Terminal aparte (workers)
+celery -A clinic worker -l info
+celery -A clinic beat -l info
+
+
+Estructura esperada
+
+clinic/
+  clinic/             # settings, urls, celery.py, __init__.py
+  accounts/ catalog/ agenda/ appointments/ notifications/ clinical/
+  templates/ static/
+  manage.py
+  .env
+
+4) Configuración esencial
+4.1 .env (ejemplo)
+DEBUG=True
+SECRET_KEY=dev_key_change_me
+DATABASE_URL=sqlite:///db.sqlite3
+EMAIL_HOST=smtp.mailtrap.io
+EMAIL_HOST_USER=xxxxx
+EMAIL_HOST_PASSWORD=xxxxx
+EMAIL_PORT=2525
+REDIS_URL=redis://localhost:6379/0
+ALLOWED_HOSTS=127.0.0.1,localhost
+
+4.2 clinic/settings.py (puntos clave, resumen)
+
+Cargar .env con dotenv.
+
+INSTALLED_APPS: rest_framework, django_filters, axes, simple_history, + tus apps.
+
+DRF: SessionAuthentication, BasicAuthentication, DEFAULT_FILTER_BACKENDS.
+
+Seguridad (endurecer en prod):
+
+SESSION_COOKIE_SECURE, CSRF_COOKIE_SECURE, SECURE_SSL_REDIRECT, SECURE_HSTS_SECONDS.
+
+django-axes: AXES_FAILURE_LIMIT = 5, AXES_COOLOFF_TIME = 1.
+
+Celery: CELERY_BROKER_URL y CELERY_RESULT_BACKEND desde REDIS_URL.
+
+4.3 Celery
+
+clinic/celery.py
+
+import os
+from celery import Celery
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "clinic.settings")
+app = Celery("clinic")
+app.config_from_object("django.conf:settings", namespace="CELERY")
+app.autodiscover_tasks()
+
+
+clinic/__init__.py
+
+from .celery import app as celery_app
+__all__ = ("celery_app",)
+
+5) Modelo de datos (núcleo)
+
+Regla crítica: evitar doble reserva con constraint de unicidad y transacción.
+
+User (AbstractUser): role ∈ {PATIENT, DOCTOR, ADMIN}
+
+Patient (1–1 User)
+
+Doctor (1–1 User, FK Specialty)
+
+Specialty: catálogo
+
+ScheduleSlot: doctor, date, start_time, end_time, is_available
+
+unique_together = (doctor, date, start_time)
+
+Appointment: patient, doctor, start, end, status ∈ {PENDING, CONFIRMED, CANCELED}
+
+UniqueConstraint(doctor, start, name="uq_appointment_slot")
+
+HistoricalRecords() para auditoría
+
+Consultation: 1–1 con Appointment, notes, diagnosis, created_by(Doctor)
+
+Prescription: FK a Consultation, text
+
+6) API mínima (DRF)
+
+Permisos
+
+IsAuthenticated por defecto.
+
+IsDoctor / IsPatient (según request.user.role).
+
+Endpoints sugeridos
+
+POST /auth/register (paciente)
+
+POST /auth/login
+
+GET /specialties/
+
+GET /doctors?specialty=...
+
+GET /doctors/{id}/slots?date=YYYY-MM-DD
+
+POST /appointments/ (crea con transacción; si colisión → 409)
+
+PATCH /appointments/{id}/cancel
+
+GET /me/appointments (paciente)
+
+GET /doctor/my_agenda?date=... (solo médico)
+
+Router DRF (clinic/urls.py)
+
+from django.contrib import admin
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from appointments.views import AppointmentViewSet
+
+router = DefaultRouter()
+router.register(r"appointments", AppointmentViewSet, basename="appointments")
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    path("api/", include(router.urls)),
+]
+
+
+Crear cita con manejo de colisión (idea base)
+
+# appointments/views.py (extracto conceptual)
+from rest_framework import viewsets, status, permissions
+from rest_framework.response import Response
+from django.db import transaction, IntegrityError
+from .models import Appointment
+from .serializers import AppointmentCreateSerializer
+from notifications.tasks import send_appointment_email
+
+class AppointmentViewSet(viewsets.ModelViewSet):
+    queryset = Appointment.objects.all()
+    serializer_class = AppointmentCreateSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def create(self, request, *args, **kwargs):
+        ser = self.get_serializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        try:
+            with transaction.atomic():
+                ap = ser.save()
+        except IntegrityError:
+            return Response({"detail": "El horario ya fue ocupado."}, status=409)
+        send_appointment_email.delay(ap.id, kind="CONFIRMATION")
+        return Response({"id": ap.id, "status": ap.status}, status=status.HTTP_201_CREATED)
+
+7) Notificaciones (Celery) y recordatorios 24 h
+
+notifications/tasks.py (concepto)
+
+from celery import shared_task
+from django.core.mail import send_mail
+from django.utils import timezone
+from appointments.models import Appointment
+
+@shared_task(bind=True, max_retries=3)
+def send_appointment_email(self, appointment_id, kind="CONFIRMATION"):
+    ap = Appointment.objects.select_related("patient__user", "doctor__user").filter(id=appointment_id).first()
+    if not ap: return
+    subjects = {
+        "CONFIRMATION": "Confirmación de cita",
+        "REMINDER": "Recordatorio de cita",
+        "CANCEL": "Cancelación de cita",
+    }
+    subject = subjects.get(kind, "Aviso de cita")
+    body = f"Hola {ap.patient.user.first_name}, tu cita con {ap.doctor.user.get_full_name()} es el {ap.start}."
+    send_mail(subject, body, None, [ap.patient.user.email])
+
+@shared_task
+def schedule_reminders():
+    target = timezone.now() + timezone.timedelta(hours=24)
+    qs = Appointment.objects.filter(start__date=target.date(), status="CONFIRMED")
+    for ap in qs:
+        send_appointment_email.delay(ap.id, kind="REMINDER")
+
+
+Programar con Beat (settings)
+
+from celery.schedules import crontab
+CELERY_BEAT_SCHEDULE = {
+    "daily-reminders": {"task": "notifications.tasks.schedule_reminders",
+                        "schedule": crontab(minute=0, hour=9)}  # 09:00 cada día
+}
+
+8) UI mínima (Templates)
+
+base.html con Bootstrap y bloques.
+
+Páginas: login/registro, buscar por especialidad, ver slots, reservar, “mis citas”.
+
+Prioriza que la API funcione; las vistas son para demo “web con soporte móvil”.
+
+9) Seguridad (OWASP) y Ley 21.459: checklist práctico
+
+OWASP Top 10 (aplicado)
+
+Broken Access Control → permisos DRF por rol + tests de acceso cruzado.
+
+Cryptographic Failures → HTTPS en prod, cookies seguras, no exponer secretos.
+
+Injection → ORM/serializers, validaciones estrictas.
+
+Security Misconfiguration → DEBUG=False en prod, cabeceras seguras, HSTS.
+
+Identification & Authentication Failures → políticas de contraseña, django-axes + ratelimit.
+
+Logging & Monitoring → logs + simple_history en Appointment y entidades sensibles.
+
+Ley 21.459 (práctico)
+
+Confidencialidad: mínimo de datos expuestos; control de acceso por rol.
+
+Integridad: transacciones al reservar/cancelar; constraints UNIQUE.
+
+Disponibilidad: tareas asíncronas; reintentos; no bloquear UI con correos.
+
+Ética/trazabilidad: auditoría de acciones relevantes (historial de cambios).
+
+10) Pruebas y métricas
+
+Casos de prueba
+
+Registro/login por rol.
+
+Crear cita válida y colisión (debe responder 409).
+
+Cancelar cita (estado → CANCELED).
+
+Agenda del médico (/doctor/my_agenda).
+
+Email de confirmación y recordatorio (ver Mailtrap/consola).
+
+Métricas mínimas (para demo)
+
+de citas creadas/canceladas.
+
+Latencia aproximada de endpoints críticos (logs).
+
+Entregas de email exitosas vs. reintentos.
+
+11) Datos iniciales y administración
+
+Cargar Specialty y Doctor en Django Admin.
+
+Generar slots con comando de management.
+
+Comando: agenda/management/commands/generar_slots.py (idea)
+
+from django.core.management.base import BaseCommand
+from datetime import datetime, timedelta, time
+from accounts.models import Doctor
+from agenda.models import ScheduleSlot
+
+class Command(BaseCommand):
+    help = "Genera slots 9-17h Lun-Vie para todos los médicos"
+
+    def handle(self, *args, **kwargs):
+        start_date = datetime.today().date()
+        for doctor in Doctor.objects.all():
+            for d in range(5):  # L-V
+                day = start_date + timedelta(days=d)
+                t = time(9, 0)
+                for _ in range(8):  # 8 bloques de 1h
+                    ScheduleSlot.objects.get_or_create(
+                        doctor=doctor, date=day,
+                        start_time=t,
+                        end_time=(datetime.combine(day, t)+timedelta(hours=1)).time()
+                    )
+                    t = (datetime.combine(day, t)+timedelta(hours=1)).time()
+        self.stdout.write(self.style.SUCCESS("Slots generados"))
+
+12) Entrega (ZIP) y README
+
+Incluir
+
+Código completo.
+
+.env de ejemplo.
+
+README.md con: requisitos, instalación, variables, correr server/celery/beat, usuarios demo.
+
+Capturas: reserva, agenda médico, correo.
+
+Hoja de seguridad: qué controles OWASP aplicaste + mapeo a Ley 21.459.
+
+Script de demo (5–8 min)
+
+Admin: crear especialidad y médico.
+
+Generar slots.
+
+Paciente: registrarse y reservar (mostrar colisión intencional).
+
+Confirmación por email y recordatorio programado.
+
+Médico: registrar consulta + prescripción.
+
+13) Plan de trabajo sugerido (3–5 días)
+Día	Actividad
+1	Modelos, migraciones, admin, seeds
+2	Endpoints de agenda/búsqueda + crear cita (transacción/unique)
+3	Cancelación, “my_agenda” del médico, Celery + SMTP
+4	Consulta/receta, templates mínimos, rate-limit/axes
+5	Pruebas, capturas, README, empaquetado

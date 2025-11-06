@@ -1,0 +1,57 @@
+@startuml reservar_cita
+title Diagrama de Actividad - Reservar Cita
+skinparam activity {
+  BackgroundColor White
+  BorderColor Black
+}
+
+partition "Paciente" {
+  start
+  :Abrir opción "Reservar cita";
+  :Seleccionar especialidad y médico;
+}
+
+partition "Sistema" {
+  :Consultar disponibilidad;
+}
+
+partition "Agenda" {
+  :Obtener slots del médico;
+}
+
+partition "Sistema" {
+  if ("¿Hay disponibilidad?") then (Sí)
+    :Mostrar horarios libres;
+  else (No)
+    :Mostrar mensaje "Sin cupos";
+    ' Volver al paso de selección
+    detach
+  endif
+}
+
+partition "Paciente" {
+  :Seleccionar horario;
+  :Confirmar reserva;
+}
+
+' Paralelismo claro (fork/join)
+partition "Sistema" {
+  fork
+    :Crear Cita (estado=pending);
+    :Persistir en BD;
+  fork again
+    :Generar evento de notificación;
+  end fork
+}
+
+partition "Notificaciones" {
+  :Enviar correo/SMS de confirmación;
+}
+
+partition "Sistema" {
+  stop
+}
+
+floating note : Regla de negocio: Si el slot cambia de estado durante la confirmación, rechazar la operación
+
+@enduml
